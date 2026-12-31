@@ -27,7 +27,11 @@ import { WidgetView } from './components/WidgetView.tsx';
 import { WidgetCard, type WidgetOptions, type WidgetSize, type WidgetStyle } from './components/WidgetCard.tsx';
 import { CityPickerSheet } from './components/CityPickerSheet.tsx';
 import { PWAInstallButton } from './components/PWAInstallBanner.tsx';
-import { apiUrl } from './lib/api.ts';
+import { apiUrl, fetchJsonStrict } from './lib/api.ts';
+import {
+  fetchOpenMeteoAirQualityFallback,
+  fetchOpenMeteoWeatherFallback,
+} from './lib/openMeteoFallback.ts';
 import { formatFetchedTime } from './lib/weatherHelpers.ts';
 
 type TabId = 'today' | 'forecast' | 'warnings' | 'cities' | 'widget';
@@ -138,24 +142,27 @@ export default function App() {
 
     try {
       const url = apiUrl(forceRefresh ? '/api/weather?refresh=1' : '/api/weather');
-      const res = await fetch(url);
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.error || 'Nije moguće učitati vremensku prognozu.');
-      }
-      const data = (await res.json()) as WeatherPayload;
+      const data = await fetchJsonStrict<WeatherPayload>(url);
       setPayload(data);
       try {
         window.localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(data));
       } catch {
         // Ignore storage quota errors
       }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Greška pri povezivanju sa serverom.'
-      );
+    } catch {
+      try {
+        const fallbackData = await fetchOpenMeteoWeatherFallback();
+        setPayload(fallbackData);
+        try {
+          window.localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(fallbackData));
+        } catch {
+          // Ignore storage quota errors
+        }
+      } catch {
+        setError(
+          'Server za zvaničnu FHMZ prognozu trenutno nije dostupan (primljen je neispravan odgovor umjesto JSON podataka).'
+        );
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -248,9 +255,11 @@ export default function App() {
   useEffect(() => {
     if (!standaloneWidget.enabled) return;
     let cancelled = false;
-    fetch(apiUrl(`/api/air-quality?city=${encodeURIComponent(standaloneWidget.cityId)}`))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: AirQualityData | null) => {
+    fetchJsonStrict<AirQualityData>(
+      apiUrl(`/api/air-quality?city=${encodeURIComponent(standaloneWidget.cityId)}`)
+    )
+      .catch(() => fetchOpenMeteoAirQualityFallback(standaloneWidget.cityId))
+      .then((json) => {
         if (!cancelled) setStandaloneAqi(json);
       })
       .catch(() => {
@@ -635,7 +644,7 @@ export default function App() {
                   rel="noopener noreferrer"
                   className="hover:underline text-slate-700 dark:text-slate-300"
                 >
-                  fhmzbih.gov.ba
+                  {payload.sourceUrl.includes('open-meteo') ? 'open-meteo.com' : 'fhmzbih.gov.ba'}
                 </a>
                 <span aria-hidden="true"> · </span>
                 <span>Ažurirano u {formatFetchedTime(payload.fetchedAt)}</span>

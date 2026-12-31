@@ -17,7 +17,8 @@ import {
   type WidgetStyle,
 } from './WidgetCard.tsx';
 import { downloadWidgetAsPng } from '../lib/exportWidgetPng.ts';
-import { apiUrl, API_BASE_URL } from '../lib/api.ts';
+import { apiUrl, API_BASE_URL, fetchJsonStrict } from '../lib/api.ts';
+import { fetchOpenMeteoAirQualityFallback } from '../lib/openMeteoFallback.ts';
 
 interface WidgetViewProps {
   cities: CityWeather[];
@@ -74,11 +75,11 @@ export function WidgetView({ cities, defaultCityId, onOpenStandalone }: WidgetVi
   useEffect(() => {
     if (!city) return;
     let cancelled = false;
-    fetch(
+    fetchJsonStrict<AirQualityData>(
       apiUrl(`/api/air-quality?city=${encodeURIComponent(city.id)}&name=${encodeURIComponent(city.name)}`)
     )
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: AirQualityData | null) => {
+      .catch(() => fetchOpenMeteoAirQualityFallback(city.id, city.name))
+      .then((json) => {
         if (!cancelled) setAqi(json);
       })
       .catch(() => {

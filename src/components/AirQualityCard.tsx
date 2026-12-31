@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Leaf, ShieldAlert, Wind } from 'lucide-react';
 import type { AirQualityData, AirQualityLevel, CityWeather } from '../../shared/weather.ts';
-import { apiUrl } from '../lib/api.ts';
+import { apiUrl, fetchJsonStrict } from '../lib/api.ts';
+import { fetchOpenMeteoAirQualityFallback } from '../lib/openMeteoFallback.ts';
 
 interface AirQualityCardProps {
   city: CityWeather;
@@ -87,18 +88,12 @@ export function AirQualityCard({ city }: AirQualityCardProps) {
       // ignore storage errors
     }
 
-    fetch(
+    fetchJsonStrict<AirQualityData>(
       apiUrl(`/api/air-quality?city=${encodeURIComponent(city.id)}&name=${encodeURIComponent(city.name)}`)
     )
-      .then(async (res) => {
-        if (!res.ok) {
-          const body = await res.json().catch(() => null);
-          throw new Error(body?.error || 'Kvalitet zraka trenutno nije dostupan.');
-        }
-        return (await res.json()) as AirQualityData;
-      })
+      .catch(() => fetchOpenMeteoAirQualityFallback(city.id, city.name))
       .then((json) => {
-        if (cancelled) return;
+        if (cancelled || !json) return;
         setData(json);
         try {
           window.localStorage.setItem(cacheKey, JSON.stringify(json));
@@ -106,9 +101,9 @@ export function AirQualityCard({ city }: AirQualityCardProps) {
           // ignore
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Greška pri učitavanju kvaliteta zraka.');
+        setError('Kvalitet zraka trenutno nije dostupan.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

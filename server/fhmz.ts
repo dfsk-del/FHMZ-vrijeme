@@ -460,7 +460,9 @@ function parseLiveObservations(html: string): {
       const windMs = parseNumber($(cols[2]).text());
       const windKmh = parseNumber($(cols[3]).text());
       const tempC = parseNumber($(cols[4]).text());
-      const humidity = parseNumber($(cols[5]).text());
+      const rawHumidity = parseNumber($(cols[5]).text());
+      const humidity =
+        rawHumidity !== null && rawHumidity >= 0 && rawHumidity <= 100 ? rawHumidity : null;
       const pressureHpa = parseNumber($(cols[6]).text());
       const rawSeaLevel = parseNumber($(cols[7]).text());
       // Guard against FHMZ placeholder/corrupted sea-level values (e.g. 267.0 or 156.5)
