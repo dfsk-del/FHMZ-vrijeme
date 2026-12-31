@@ -1,0 +1,6 @@
+{
+  "name": "BiH Vrijeme — FHMZ Prognoza",
+  "description": "Mobilna vremenska aplikacija sa aktuelnim mjerenjima, trodnevnom prognozom za sve gradove BiH i Meteoalarm upozorenjima sa FHMZ BiH.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

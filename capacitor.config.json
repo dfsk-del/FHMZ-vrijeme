@@ -1,0 +1,13 @@
+{
+  "appId": "ba.fhmz.bihvrijeme",
+  "appName": "BiH Vrijeme",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0b1220",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
