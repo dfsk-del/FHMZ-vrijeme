@@ -75,31 +75,49 @@ jobs:
             fs.writeFileSync(file, xml);
           ' "$MANIFEST"
 
-      - name: Generate Android launcher icons from app icon
+      - name: Generate Android launcher icons and app name
         run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          fi
           SRC="public/app-icon.png"
           if [ ! -f "$SRC" ]; then
-            SRC="public/pwa-512x512.png"
+            SRC="public/assets/aistudio/Bosnia_and_Herzegovina_Weather_Icon_01a7a2a2.png"
           fi
-          if [ -f "$SRC" ] && command -v convert >/dev/null 2>&1; then
-            RES="android/app/src/main/res"
-            convert "$SRC" -resize 48x48 "$RES/mipmap-mdpi/ic_launcher.png"
-            convert "$SRC" -resize 48x48 "$RES/mipmap-mdpi/ic_launcher_round.png"
-            convert "$SRC" -resize 72x72 "$RES/mipmap-hdpi/ic_launcher.png"
-            convert "$SRC" -resize 72x72 "$RES/mipmap-hdpi/ic_launcher_round.png"
-            convert "$SRC" -resize 96x96 "$RES/mipmap-xhdpi/ic_launcher.png"
-            convert "$SRC" -resize 96x96 "$RES/mipmap-xhdpi/ic_launcher_round.png"
-            convert "$SRC" -resize 144x144 "$RES/mipmap-xxhdpi/ic_launcher.png"
-            convert "$SRC" -resize 144x144 "$RES/mipmap-xxhdpi/ic_launcher_round.png"
-            convert "$SRC" -resize 192x192 "$RES/mipmap-xxxhdpi/ic_launcher.png"
-            convert "$SRC" -resize 192x192 "$RES/mipmap-xxxhdpi/ic_launcher_round.png"
-            if [ -f "public/pwa-maskable-512x512.png" ]; then
-              convert "public/pwa-maskable-512x512.png" -resize 108x108 "$RES/mipmap-mdpi/ic_launcher_foreground.png"
-              convert "public/pwa-maskable-512x512.png" -resize 162x162 "$RES/mipmap-hdpi/ic_launcher_foreground.png"
-              convert "public/pwa-maskable-512x512.png" -resize 216x216 "$RES/mipmap-xhdpi/ic_launcher_foreground.png"
-              convert "public/pwa-maskable-512x512.png" -resize 324x324 "$RES/mipmap-xxhdpi/ic_launcher_foreground.png"
-              convert "public/pwa-maskable-512x512.png" -resize 432x432 "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
-            fi
+          MASK="public/pwa-maskable-512x512.png"
+          if [ ! -f "$MASK" ]; then
+            MASK="$SRC"
+          fi
+          RES="android/app/src/main/res"
+          convert "$SRC" -resize 48x48 "$RES/mipmap-mdpi/ic_launcher.png"
+          convert "$SRC" -resize 48x48 "$RES/mipmap-mdpi/ic_launcher_round.png"
+          convert "$SRC" -resize 72x72 "$RES/mipmap-hdpi/ic_launcher.png"
+          convert "$SRC" -resize 72x72 "$RES/mipmap-hdpi/ic_launcher_round.png"
+          convert "$SRC" -resize 96x96 "$RES/mipmap-xhdpi/ic_launcher.png"
+          convert "$SRC" -resize 96x96 "$RES/mipmap-xhdpi/ic_launcher_round.png"
+          convert "$SRC" -resize 144x144 "$RES/mipmap-xxhdpi/ic_launcher.png"
+          convert "$SRC" -resize 144x144 "$RES/mipmap-xxhdpi/ic_launcher_round.png"
+          convert "$SRC" -resize 192x192 "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          convert "$SRC" -resize 192x192 "$RES/mipmap-xxxhdpi/ic_launcher_round.png"
+
+          convert "$MASK" -resize 108x108 "$RES/mipmap-mdpi/ic_launcher_foreground.png"
+          convert "$MASK" -resize 162x162 "$RES/mipmap-hdpi/ic_launcher_foreground.png"
+          convert "$MASK" -resize 216x216 "$RES/mipmap-xhdpi/ic_launcher_foreground.png"
+          convert "$MASK" -resize 324x324 "$RES/mipmap-xxhdpi/ic_launcher_foreground.png"
+          convert "$MASK" -resize 432x432 "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+
+          if [ -f "$RES/values/ic_launcher_background.xml" ]; then
+            sed -i 's/#[0-9a-fA-F]\{6\}/#0038a8/g' "$RES/values/ic_launcher_background.xml"
+          fi
+          if [ -f "$RES/values/strings.xml" ]; then
+            node -e '
+              const fs = require("fs");
+              const file = process.argv[1];
+              let xml = fs.readFileSync(file, "utf8");
+              xml = xml.replace(/<string name="app_name">.*?<\/string>/, "<string name=\"app_name\">BiH vrijeme</string>");
+              xml = xml.replace(/<string name="title_activity_main">.*?<\/string>/, "<string name=\"title_activity_main\">BiH vrijeme</string>");
+              fs.writeFileSync(file, xml);
+            ' "$RES/values/strings.xml"
           fi
 
       - name: Build Debug APK
@@ -109,11 +127,11 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Copy APK to artifact name
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk BiH-Vrijeme.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk BiH-vrijeme.apk
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: BiH-Vrijeme-APK
-          path: BiH-Vrijeme.apk
+          path: BiH-vrijeme.apk
+          archive: false
           retention-days: 30

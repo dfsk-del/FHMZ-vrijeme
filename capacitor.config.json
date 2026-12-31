@@ -1,6 +1,6 @@
 {
   "appId": "ba.fhmz.bihvrijeme",
-  "appName": "BiH Vrijeme",
+  "appName": "BiH vrijeme",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {

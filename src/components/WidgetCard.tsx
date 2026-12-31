@@ -204,7 +204,7 @@ export function WidgetCard({ city, aqi, options }: WidgetCardProps) {
 
       {/* Subtle footer mark */}
       <div className={`flex items-center justify-between text-[10px] ${mutedText}`}>
-        <span>BiH Vrijeme</span>
+        <span>BiH vrijeme</span>
         <span className="font-mono tabular-nums">
           {city.current?.hour ? `FHMZ · ${city.current.hour.replace(':00', 'h')}` : 'FHMZ BiH'}
         </span>

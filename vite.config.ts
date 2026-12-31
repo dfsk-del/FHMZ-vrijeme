@@ -22,8 +22,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'BiH Vrijeme — FHMZ Prognoza',
-          short_name: 'BiH Vrijeme',
+          name: 'BiH vrijeme',
+          short_name: 'BiH vrijeme',
           description:
             'Zvanična vremenska prognoza, trodnevni pregled za sve gradove BiH i Meteoalarm upozorenja sa FHMZ BiH.',
           lang: 'bs',
@@ -78,7 +78,7 @@ export default defineConfig(() => {
           ],
           widgets: [
             {
-              name: 'BiH Vrijeme',
+              name: 'BiH vrijeme',
               short_name: 'Vrijeme',
               description: 'Trenutna temperatura, prognoza i kvalitet zraka sa FHMZ BiH.',
               tag: 'bih-weather',
@@ -89,7 +89,7 @@ export default defineConfig(() => {
                 {
                   src: '/pwa-512x512.png',
                   sizes: '512x512',
-                  label: 'BiH Vrijeme widget',
+                  label: 'BiH vrijeme widget',
                 },
               ],
               icons: [

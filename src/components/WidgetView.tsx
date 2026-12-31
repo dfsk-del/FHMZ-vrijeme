@@ -161,7 +161,7 @@ export function WidgetView({ cities, defaultCityId, onOpenStandalone }: WidgetVi
               <div className="flex flex-col items-center gap-1.5">
                 <img
                   src="/app-icon.png"
-                  alt="BiH Vrijeme"
+                  alt="BiH vrijeme"
                   className="w-12 h-12 rounded-2xl object-cover shadow-md"
                 />
                 <span className="text-[10px] text-white font-medium">Vrijeme</span>

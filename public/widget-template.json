@@ -54,7 +54,7 @@
   "actions": [
     {
       "type": "Action.OpenUrl",
-      "title": "Otvori BiH Vrijeme",
+      "title": "Otvori BiH vrijeme",
       "url": "/"
     }
   ]

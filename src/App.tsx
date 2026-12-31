@@ -341,11 +341,11 @@ export default function App() {
           >
             <img
               src="/app-icon.png"
-              alt="BiH Vrijeme"
+              alt="BiH vrijeme"
               className="w-7 h-7 rounded-lg shrink-0 object-cover"
             />
             <span className="text-base font-bold tracking-tight truncate max-w-[140px] sm:max-w-[200px]">
-              {selectedCity ? selectedCity.name : 'BiH Vrijeme'}
+              {selectedCity ? selectedCity.name : 'BiH vrijeme'}
             </span>
             <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
           </button>
@@ -429,7 +429,7 @@ export default function App() {
         <div className="sm:hidden mb-4 flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-slate-800/90 px-4 py-3">
           <div className="min-w-0">
             <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-              BiH Vrijeme za Android
+              BiH vrijeme za Android
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
               Dodajte ikonu na početni ekran

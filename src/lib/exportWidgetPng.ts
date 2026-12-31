@@ -256,7 +256,7 @@ export function downloadWidgetAsPng(
 
     ctx.fillStyle = muted;
     ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText('BiH Vrijeme · FHMZ BiH', 42, h - 24);
+    ctx.fillText('BiH vrijeme · FHMZ BiH', 42, h - 24);
   }
 
   const link = document.createElement('a');
